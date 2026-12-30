@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "visuals",
+  "version": "1.0",
+  "name": "Troade Visual",
+  "environment": "client",
+  "entrypoints": { "client": ["me.visuals.Visuals"] },
+  "depends": { "minecraft": "1.21.4", "fabric-api": "*" }
+}
