@@ -2,16 +2,39 @@ package me.visuals;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
+import net.minecraft.util.Arm;
 import org.joml.Matrix4f;
-
-import java.awt.Color;
 
 public class Extra implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
+        HudRenderCallback.EVENT.register((ctx, tick) -> {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            if (!Visuals.on[2] || mc.options.hudHidden || !mc.options.getPerspective().isFirstPerson()) return;
+            int w = ctx.getScaledWindowWidth(), h = ctx.getScaledWindowHeight();
+            boolean right = mc.options.getMainArm().getValue() == Arm.RIGHT;
+            int cx = (int) (w * (right ? 0.76f : 0.24f)), cy = (int) (h * 0.82f);
+            for (int wave = 0; wave < 3; wave++) {
+                float p = ((System.currentTimeMillis() % 1800) / 1800f + wave / 3f) % 1f;
+                float radius = 8 + p * h * 0.3f;
+                for (int layer = 0; layer < 4; layer++) {
+                    int alpha = (int) ((1 - p) * (150 - layer * 35));
+                    float r = radius - layer * 1.5f;
+                    for (int i = 0; i < 120; i++) {
+                        double a = i * Math.PI / 60;
+                        int x = cx + (int) (Math.cos(a) * r);
+                        int y = cy + (int) (Math.sin(a) * r);
+                        ctx.fill(x - 1, y - 1, x + 1, y + 1, (alpha << 24) | 0xA855F7);
+                    }
+                }
+            }
+        });
+
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             if (!Visuals.on[3] || context.consumers() == null) return;
             VertexConsumer buf = context.consumers().getBuffer(RenderLayer.getDebugQuads());
@@ -39,7 +62,7 @@ public class Extra implements ClientModInitializer {
 
     public static void startHand() {
         if (!Visuals.on[2]) return;
-        float p = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 300.0);
+        float p = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 286.0);
         RenderSystem.setShaderColor(1f + 0.4f * p, 0.35f, 1.5f + 0.5f * p, 1f);
     }
 
