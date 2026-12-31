@@ -4,7 +4,7 @@
   "version": "1.0",
   "name": "Troade Visual",
   "environment": "client",
-        "entrypoints": { "client": ["me.visuals.Visuals", "me.visuals.Extra", "me.visuals.Plus", "me.visuals.Fx", "me.visuals.Pvp"] },
+  "entrypoints": { "client": ["me.visuals.Visuals", "me.visuals.Extra", "me.visuals.Plus", "me.visuals.Fx", "me.visuals.Pvp", "me.visuals.Hits"] },
   "mixins": ["visuals.mixins.json"],
   "depends": { "minecraft": "1.21.4", "fabric-api": "*" }
 }
