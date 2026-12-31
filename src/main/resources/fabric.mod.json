@@ -1,7 +1,10 @@
 {
-  "required": true,
-  "package": "me.visuals.mixin",
-  "compatibilityLevel": "JAVA_21",
-  "client": ["HandMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "schemaVersion": 1,
+  "id": "visuals",
+  "version": "1.0",
+  "name": "Troade Visual",
+  "environment": "client",
+  "entrypoints": { "client": ["me.visuals.Visuals", "me.visuals.Extra"] },
+  "mixins": ["visuals.mixins.json"],
+  "depends": { "minecraft": "1.21.4", "fabric-api": "*" }
 }
