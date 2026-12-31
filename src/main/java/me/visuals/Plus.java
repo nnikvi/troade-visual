@@ -5,13 +5,18 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.screen.v1.ScreenEvents;
+import net.fabricmc.fabric.api.client.screen.v1.Screens;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.option.Perspective;
 import net.minecraft.client.render.RenderLayer;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.text.Text;
 import net.minecraft.util.math.Vec3d;
 import org.joml.Matrix4f;
 import org.lwjgl.glfw.GLFW;
@@ -19,6 +24,7 @@ import org.lwjgl.glfw.GLFW;
 public class Plus implements ClientModInitializer {
     public static boolean free;
     public static float yaw, pitch;
+    static boolean lookOn = true, hudOn = true, ringOn = true;
     static Perspective old;
     static boolean wasGround;
     static Vec3d jump;
@@ -29,9 +35,16 @@ public class Plus implements ClientModInitializer {
         KeyBinding look = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "Free look", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_V, "Troade Visual"));
 
+        ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
+            if (screen instanceof Visuals.Menu) {
+                Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Стр. 2 →"),
+                        b -> client.setScreen(new Page2())).dimensions(5, 5, 60, 20).build());
+            }
+        });
+
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             if (mc.player == null) return;
-            if (look.isPressed() && !free) {
+            if (lookOn && look.isPressed() && !free) {
                 old = mc.options.getPerspective();
                 yaw = mc.player.getYaw();
                 pitch = mc.player.getPitch();
@@ -50,7 +63,7 @@ public class Plus implements ClientModInitializer {
 
         HudRenderCallback.EVENT.register((ctx, tick) -> {
             MinecraftClient mc = MinecraftClient.getInstance();
-            if (mc.options.hudHidden || !(mc.targetedEntity instanceof LivingEntity e)) return;
+            if (!hudOn || mc.options.hudHidden || !(mc.targetedEntity instanceof LivingEntity e)) return;
             int x = ctx.getScaledWindowWidth() / 2 + 15;
             int y = ctx.getScaledWindowHeight() / 2 + 10;
             ctx.fill(x, y, x + 110, y + 30, 0xC01A1030);
@@ -62,7 +75,7 @@ public class Plus implements ClientModInitializer {
 
         WorldRenderEvents.AFTER_ENTITIES.register(context -> {
             float age = (System.currentTimeMillis() - jumpTime) / 700f;
-            if (jump == null || age > 1 || context.consumers() == null) return;
+            if (!ringOn || jump == null || age > 1 || context.consumers() == null) return;
             Vec3d c = jump.subtract(context.camera().getPos());
             VertexConsumer buf = context.consumers().getBuffer(RenderLayer.getDebugQuads());
             Matrix4f m = context.matrixStack().peek().getPositionMatrix();
@@ -78,5 +91,30 @@ public class Plus implements ClientModInitializer {
                 for (float[] p : v) buf.vertex(m, (float) c.x + p[0], y, (float) c.z + p[1]).color(color);
             }
         });
+    }
+
+    static class Page2 extends Screen {
+        Page2() {
+            super(Text.literal("TroAde visual 2"));
+        }
+
+        @Override
+        protected void init() {
+            add(0, "Free look (V): " + state(lookOn), () -> lookOn = !lookOn);
+            add(1, "Target HUD: " + state(hudOn), () -> hudOn = !hudOn);
+            add(2, "Круги при прыжке: " + state(ringOn), () -> ringOn = !ringOn);
+            add(3, "← Назад", () -> client.setScreen(new Visuals.Menu()));
+        }
+
+        private String state(boolean value) {
+            return value ? "вкл" : "выкл";
+        }
+
+        private void add(int row, String name, Runnable action) {
+            addDrawableChild(ButtonWidget.builder(Text.literal(name), b -> {
+                action.run();
+                if (client.currentScreen == this) clearAndInit();
+            }).dimensions(width / 2 - 90, 40 + row * 24, 180, 20).build());
+        }
     }
 }
