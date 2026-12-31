@@ -25,8 +25,8 @@ import org.lwjgl.glfw.GLFW;
 public class Visuals implements ClientModInitializer {
     static final String[] NAMES = {"Ночное зрение", "Буст FPS", "Шейдеры рук",
             "Кастомное небо", "Частицы", "Обводка блока", "Кастомный прицел"};
-    static final String[] SUBS = {"подсветка в темноте", "прирост производительности", "скоро",
-            "скоро", "эффекты частиц", "свой цвет вайрфрейма", "круг / квадрат"};
+    static final String[] SUBS = {"подсветка в темноте", "прирост производительности", "цветные руки",
+            "цветное небо", "эффекты частиц", "свой цвет вайрфрейма", "круг / квадрат"};
     static final String[] ICONS = {"☽", "⚡", "✋", "☁", "✦", "⬡", "◎"};
     static final boolean[] on = new boolean[7];
     static int cross, oldDistance, oldFov;
@@ -103,7 +103,6 @@ public class Visuals implements ClientModInitializer {
     }
 
     static void toggle(int i) {
-        if (i == 2 || i == 3) return;
         if (i == 6) {
             cross = (cross + 1) % 3;
             on[6] = cross != 0;
