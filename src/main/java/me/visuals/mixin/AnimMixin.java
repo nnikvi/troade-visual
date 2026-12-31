@@ -30,7 +30,9 @@ public class AnimMixin {
     }
 
     @Inject(method = "renderFirstPersonItem", at = @At("RETURN"))
-    private void end(CallbackInfo ci) {
-        matrices_pop(ci);
+    private void end(AbstractClientPlayerEntity player, float tickDelta, float pitch, Hand hand, float swing,
+                     ItemStack item, float equip, MatrixStack matrices, VertexConsumerProvider consumers,
+                     int light, CallbackInfo ci) {
+        matrices.pop();
     }
 }
