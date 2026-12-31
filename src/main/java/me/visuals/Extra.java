@@ -39,8 +39,8 @@ public class Extra implements ClientModInitializer {
 
     public static void startHand() {
         if (!Visuals.on[2]) return;
-        Color c = Color.getHSBColor((System.currentTimeMillis() % 4000) / 4000f, 0.6f, 1f);
-        RenderSystem.setShaderColor(c.getRed() / 255f, c.getGreen() / 255f, c.getBlue() / 255f, 1f);
+        float p = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 300.0);
+        RenderSystem.setShaderColor(1f + 0.4f * p, 0.35f, 1.5f + 0.5f * p, 1f);
     }
 
     public static void endHand() {
