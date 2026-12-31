@@ -6,6 +6,7 @@ import net.minecraft.text.Text;
 
 public class SecondPage extends Screen {
     static final int W = 420, H = 650;
+    public static int sky;
 
     public SecondPage() {
         super(Text.literal("TroAde visual 2"));
@@ -53,16 +54,17 @@ public class SecondPage extends Screen {
         c.fill(20, 76, W - 20, 77, 0xFF3D2A60);
         text(c, "ОПЦИИ", 24, 86, 1.1f, 0xFFB99BE6);
 
-        String[] names = {"Free look", "Target HUD", "Круги при прыжке", "← Назад"};
-        String[] subs = {"держать V", "здоровье цели", "фиолетовое кольцо", "страница 1"};
-        boolean[] on = {Plus.lookOn, Plus.hudOn, Plus.ringOn, false};
-        for (int i = 0; i < 4; i++) {
+        String[] skyNames = {"обычное", "чёрное", "фиолетовое"};
+        String[] names = {"Free look", "Target HUD", "Круги при прыжке", "Небо: " + skyNames[sky], "← Назад"};
+        String[] subs = {"держать V", "здоровье цели", "фиолетовое кольцо", "нажми, чтобы сменить", "страница 1"};
+        boolean[] on = {Plus.lookOn, Plus.hudOn, Plus.ringOn, sky != 0, false};
+        for (int i = 0; i < 5; i++) {
             int y = 104 + i * 72;
             round(c, 20, y, W - 40, 64, 10, 0xFF7A55C0);
             round(c, 21, y + 1, W - 42, 62, 9, on[i] ? 0xFF38245A : 0xFF1C1132);
             text(c, names[i], 40, y + 16, 1.6f, 0xFFF0E6FF);
             text(c, subs[i], 40, y + 39, 1f, 0xFF7E6C9E);
-            if (i < 3) {
+            if (i < 4) {
                 round(c, 340, y + 22, 42, 20, 10, on[i] ? 0xFFA45CF5 : 0xFF443362);
                 round(c, on[i] ? 364 : 342, y + 24, 16, 16, 8, on[i] ? 0xFFFFFFFF : 0xFF8874A8);
             }
@@ -79,13 +81,14 @@ public class SecondPage extends Screen {
             close();
             return true;
         }
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 5; i++) {
             int row = 104 + i * 72;
             if (x >= 20 && x <= W - 20 && y >= row && y <= row + 64) {
                 if (i == 0) Plus.lookOn = !Plus.lookOn;
                 if (i == 1) Plus.hudOn = !Plus.hudOn;
                 if (i == 2) Plus.ringOn = !Plus.ringOn;
-                if (i == 3) client.setScreen(new Visuals.Menu());
+                if (i == 3) sky = (sky + 1) % 3;
+                if (i == 4) client.setScreen(new Visuals.Menu());
                 return true;
             }
         }
