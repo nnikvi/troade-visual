@@ -38,7 +38,7 @@ public class Plus implements ClientModInitializer {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
             if (screen instanceof Visuals.Menu) {
                 Screens.getButtons(screen).add(ButtonWidget.builder(Text.literal("Стр. 2 →"),
-                        b -> client.setScreen(new Page2())).dimensions(5, 5, 60, 20).build());
+                                                b -> client.setScreen(new SecondPage())).dimensions(5, 5, 60, 20).build());
             }
         });
 
